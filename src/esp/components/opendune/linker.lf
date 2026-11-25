@@ -1,0 +1,7 @@
+# Put the engine's .bss (large static tables: map, WSA buffer, pools, ...)
+# into PSRAM, keeping internal SRAM for DMA buffers and drivers.
+# Requires CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y.
+[mapping:opendune_extram]
+archive: libopendune.a
+entries:
+    * (extram_bss)

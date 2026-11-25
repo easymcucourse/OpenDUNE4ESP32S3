@@ -1,0 +1,3 @@
+[submodule "refs/opendune"]
+	path = refs/opendune
+	url = https://github.com/OpenDUNE/OpenDUNE.git

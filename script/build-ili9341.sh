@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 OpenDUNE4ESP32S3 contributors
 # Build the ESP32-S3 (ILI9341 board) firmware.
 # Run inside an ESP-IDF 5.5 shell:  . /path/to/esp-idf/export.sh
 # Options (env): BUILD_DIR=build_ili9341 CLEAN=1 NO_MERGE=1

@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (C) 2026 OpenDUNE4ESP32S3 contributors */
+
 /**
  * @file video_esp.c
  * OpenDUNE video driver for ESP32-S3 (implements src/video/video.h).

@@ -38,6 +38,7 @@ src/esp/main/                 app_main, SD card, board pins
 make/esp-ili9341/             ESP-IDF project: CMake, sdkconfig defaults, partitions
 script/                       build scripts
 docs/                         porting plan
+copyright/                    third-party license texts and notes
 ```
 
 ## Build
@@ -90,4 +91,12 @@ python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 .\release\esp\flash_i
 
 ## License
 
-GPLv2, the same as OpenDUNE (see `refs/opendune/COPYING`). Dune II is © Westwood Studios / Electronic Arts.
+GPL-2.0, the same as OpenDUNE. See [LICENSE](LICENSE). Source files carry `SPDX-License-Identifier` headers.
+
+Third-party components keep their own licenses. The component list, license texts, and notes on distributing firmware are in [copyright/README.zh-CN.md](copyright/README.zh-CN.md).
+
+## Disclaimer
+
+This is an independent, unofficial port. It is not affiliated with or endorsed by the OpenDUNE project, Westwood Studios, Electronic Arts, or the owners of the "Dune" trademarks. "Dune" and "Dune II" are trademarks of their respective owners and are used here only to describe compatibility.
+
+Dune II game data is © Westwood Studios / Electronic Arts. Neither this repository nor any release firmware contains game data. Use data files from a copy of the game you own.

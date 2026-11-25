@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (C) 2026 OpenDUNE4ESP32S3 contributors */
+
 /**
  * @file port_hooks.c
  * Weak default implementations of the platform hooks (see opendune_port.h).

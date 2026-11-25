@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 OpenDUNE4ESP32S3 contributors
+
 # OpenDUNE engine as an ESP-IDF component.
 #
 # Upstream sources come from refs/opendune (git submodule, unmodified).

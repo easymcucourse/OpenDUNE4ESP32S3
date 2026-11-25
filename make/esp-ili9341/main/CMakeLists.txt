@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 OpenDUNE4ESP32S3 contributors
+
 set(OPENDUNE4ESP_MAIN_SRC "${OPENDUNE4ESP_ROOT}/src/esp/main")
 
 idf_component_register(

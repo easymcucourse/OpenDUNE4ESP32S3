@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (C) 2026 OpenDUNE4ESP32S3 contributors */
+
 /**
  * @file storage.c
  * SD card (SDMMC 4-bit) mount at /sdcard, pins from board_*.h.

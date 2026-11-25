@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (C) 2026 OpenDUNE4ESP32S3 contributors */
+
 /**
  * @file opendune_port.h
  * Interface between the OpenDUNE engine component and the ESP32 platform.

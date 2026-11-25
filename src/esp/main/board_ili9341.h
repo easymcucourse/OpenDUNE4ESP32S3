@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (C) 2026 OpenDUNE4ESP32S3 contributors */
+
 /**
  * @file board_ili9341.h
  * Board definition: ESP32-S3 (16MB flash, 8MB OPI PSRAM) + ILI9341 320x240 SPI

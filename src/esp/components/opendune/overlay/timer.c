@@ -2,6 +2,8 @@
 
 /*
  * OpenDUNE4ESP32S3 overlay of upstream src/timer.c (OpenDUNE ebea79a).
+ * SPDX-License-Identifier: GPL-2.0-only (same as upstream OpenDUNE)
+ * Modified 2026-11-25 by the OpenDUNE4ESP32S3 contributors.
  * Changes: ESP_PLATFORM branch (FreeRTOS/esp_timer based tick loop),
  * modelled on the upstream __HAIKU__ branch. Search for ESP_PLATFORM.
  */

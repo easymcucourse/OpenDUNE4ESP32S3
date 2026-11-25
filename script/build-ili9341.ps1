@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 OpenDUNE4ESP32S3 contributors
+
 param(
     [string]$BuildDir = "build_ili9341",
     [switch]$Clean,

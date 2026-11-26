@@ -1,0 +1,3 @@
+fmopl.c, fmopl.h, fmopl.inc from tiny386 (https://github.com/hchunhui/tiny386) commit 42065b3,
+as vendored in tiny386hen refs/tiny386 (unmodified). Originally the QEMU fork of MAME's fmopl.c.
+License: LGPL-2.1-or-later (see the fmopl.c header).

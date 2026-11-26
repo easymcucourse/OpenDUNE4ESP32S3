@@ -26,8 +26,11 @@
 static const char *TAG = "audio";
 
 #define AUDIO_FRAMES      256   /* frames per mixer call (~11.6ms at 22050Hz) */
-#define AUDIO_TASK_CORE   0
-#define AUDIO_TASK_PRIO   5     /* above the display task */
+/* Core 1 with the engine: OPL2 synthesis is heavy, and core 0 already
+ * runs the display conversion and USB. The engine task (priority 5)
+ * mostly sleeps between 120Hz ticks, so the audio task can preempt it. */
+#define AUDIO_TASK_CORE   1
+#define AUDIO_TASK_PRIO   6
 
 #if I2S_MCLK_GPIO < 0
 #define AUDIO_MCLK I2S_GPIO_UNUSED

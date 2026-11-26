@@ -1,0 +1,2 @@
+AdPlug src/adl.cpp, src/adl.h from https://github.com/adplug/adplug commit 3d9457a (unmodified)
+License: GPL-2.0-or-later / LGPL-2.1-or-later (see adl.cpp header); COPYING.LGPL is AdPlug's license text.

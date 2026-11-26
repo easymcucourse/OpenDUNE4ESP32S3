@@ -21,10 +21,12 @@
 | FreeRTOS Kernel | ESP-IDF `components/freertos` | MIT | `FREERTOS-LICENSE.txt` | 已使用 |
 | esp_lcd_ili9341 | ESP 组件注册表 `espressif/esp_lcd_ili9341` | Apache-2.0 | 见组件包内 `LICENSE` | 已使用（M1） |
 | tiny386hen ILI9341 驱动 | `src/esp/main/lcd_ili9341.c`，改编自 [easymcucourse/tiny386hen](https://github.com/easymcucourse/tiny386hen) | BSD-3-Clause（Copyright (c) 2024-2025, Chunhui He） | `TINY386HEN-LICENSE.txt` | 已使用（M1），修改部分为 GPL-2.0 |
+| （已移除）upstream `audio/mt32mpu.c` | 被 `port/mpu_adl.c` 替换 | — | — | 不再编译 |
 | tiny386hen I2S 输出 | `src/esp/main/audio_i2s.c`，改编自 tiny386hen `i2s.c` | BSD-3-Clause（Copyright (c) 2024-2025, Chunhui He） | `TINY386HEN-LICENSE.txt` | 已使用（M3），修改部分为 GPL-2.0 |
 | tiny386hen USB HID 输入 | `src/esp/main/usb_input.c`，改编自 tiny386hen `usb_input.c` | BSD-3-Clause（Copyright (c) 2024-2025, Chunhui He） | `TINY386HEN-LICENSE.txt` | 已使用（M2），修改部分为 GPL-2.0 |
 | usb_host_hid | ESP 组件注册表 `espressif/usb_host_hid` | Apache-2.0 | 见组件包内 `LICENSE` | 已使用（M2） |
-| emu8950（OPL2 合成） | [digital-sound-antiques/emu8950](https://github.com/digital-sound-antiques/emu8950) | MIT | `EMU8950-LICENSE.txt`（引入时加入） | 计划 M4 使用 |
+| AdPlug Westwood ADL 播放器 | `src/esp/components/opendune/third_party/adplug/adl.cpp`、`adl.h`（[adplug/adplug](https://github.com/adplug/adplug)，原作者为 ScummVM 项目，未修改） | GPL-2.0-or-later / LGPL-2.1-or-later（双授权） | `ADPLUG-COPYING.LGPL.txt`、`OPENDUNE-COPYING.txt`（GPL） | 已使用（M4） |
+| fmopl OPL2 模拟器 | `src/esp/components/opendune/third_party/fmopl/`（tiny386 版本，源自 QEMU 对 MAME fmopl 的分支，未修改） | LGPL-2.1-or-later | 见 `fmopl.c` 文件头；LGPL 全文同 `ADPLUG-COPYING.LGPL.txt` | 已使用（M4） |
 
 ESP-IDF 中其他被链接进固件的组件（newlib、esp_lcd 等）各自的许可证，以 ESP-IDF 源码树中的声明为准。
 

@@ -30,6 +30,7 @@
 #include "audio/dsp.h"
 
 #include "opendune_port.h"
+#include "dsp_esp_internal.h"
 
 #define DSP_STATUS_IDLE     0
 #define DSP_STATUS_PLAYING  2   /* value expected by Driver_Voice_IsPlaying() */
@@ -50,6 +51,11 @@ static uint32 s_step = 0;           /* increment per output frame, 16.16 */
 void OpenDUNE_Audio_SetOutputRate(int rate)
 {
 	s_outputRate = rate;
+}
+
+int dsp_esp_output_rate(void)
+{
+	return s_outputRate;
 }
 
 bool DSP_Init(void)
@@ -159,4 +165,7 @@ void OpenDUNE_Audio_Mix(int16_t *stereo, int frames)
 
 	/* silence for the rest of the buffer */
 	if (i < frames) memset(stereo + 2 * i, 0, (size_t)(frames - i) * 2 * sizeof(int16_t));
+
+	/* AdLib music and sound effects (mpu_adl.c) on top of the voice */
+	mpu_adl_mix(stereo, frames);
 }

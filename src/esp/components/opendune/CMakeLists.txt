@@ -5,7 +5,7 @@
 #
 # Upstream sources come from refs/opendune (git submodule, unmodified).
 # Files that need ESP changes are replaced by copies in overlay/.
-# Platform drivers (video/dsp/midi) live in port/.
+# Platform drivers (video, digital sound, AdLib music) live in port/.
 
 set(OPENDUNE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../../refs/opendune")
 get_filename_component(OPENDUNE_ROOT "${OPENDUNE_ROOT}" ABSOLUTE)
@@ -19,8 +19,6 @@ endif()
 # target without SDL, minus the per-platform drivers replaced by port/).
 set(OPENDUNE_UPSTREAM_SOURCES
     animation.c
-    audio/driver.c
-    audio/mt32mpu.c
     audio/sound.c
     codec/format40.c
     codec/format80.c
@@ -99,7 +97,8 @@ set(OPENDUNE_UPSTREAM_SOURCES
     video/video_fps.c
     wsa.c
 )
-# Replaced by overlay/: timer.c
+# Replaced by overlay/: timer.c, audio/driver.c
+# Replaced by port/: audio/mt32mpu.c (mpu_adl.c: AdLib ADL music instead of MIDI)
 
 list(TRANSFORM OPENDUNE_UPSTREAM_SOURCES PREPEND "${OD}/")
 
@@ -126,13 +125,20 @@ idf_component_register(
         ${OPENDUNE_UPSTREAM_SOURCES}
         "${OPENDUNE_REV_FILE}"
         "overlay/timer.c"
+        "overlay/driver.c"
         "port/video_esp.c"
         "port/dsp_esp.c"
-        "port/midi_esp.c"
         "port/port_hooks.c"
+        "port/mpu_adl.c"
+        "port/adl_music.cpp"
+        "third_party/fmopl/fmopl.c"
     INCLUDE_DIRS
         "port"
         "${OPENDUNE_ROOT}/include"
+    PRIV_INCLUDE_DIRS
+        "third_party/adplug"
+        "third_party/adplug_shim"
+        "third_party/fmopl"
     REQUIRES
         esp_timer
         esp_psram
@@ -149,6 +155,8 @@ target_compile_definitions(${COMPONENT_LIB} PRIVATE
     snprintf=snprintf
     # Per-line dirty blocks (upstream enables this for Atari only) for partial LCD updates
     GFX_STORE_DIRTY_AREA_BLOCKS
+    # Music and MIDI-style sound effects from the original AdLib .ADL files
+    OPENDUNE_MUSIC_ADL
 )
 
 # Upstream src/ has string.h, file.h, ... that would shadow the C library headers
@@ -166,6 +174,10 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     -Wno-char-subscripts
     -Wno-maybe-uninitialized
 )
+
+# overlay/driver.c lives outside src/audio/: let its relative includes
+# ("dsp.h", "../os/math.h", ...) resolve against the upstream audio/ directory
+set_source_files_properties("overlay/driver.c" PROPERTIES COMPILE_OPTIONS "-iquote;${OD}/audio")
 
 # main() of the engine becomes opendune_main(), started from app_main's task
 set_source_files_properties("${OD}/opendune.c" PROPERTIES COMPILE_DEFINITIONS "main=opendune_main")

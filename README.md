@@ -2,7 +2,7 @@
 
 Native port of [OpenDUNE](https://github.com/OpenDUNE/OpenDUNE) (the open-source Dune II engine) to the ESP32-S3.
 
-> Status: **M1 display**. On the board, the engine loads the game data from flash and its frames are drawn on the ILI9341 LCD (320x200, letterboxed in 320x240). Digitized sound (voices and VOC effects) plays over I2S. A USB mouse and keyboard work through the USB host port. Music is still a stub. See [docs/porting-plan.md](docs/porting-plan.md).
+> Status: **M1 display**. On the board, the engine loads the game data from flash and its frames are drawn on the ILI9341 LCD (320x200, letterboxed in 320x240). Digitized sound (voices and VOC effects) plays over I2S. A USB mouse and keyboard work through the USB host port. Music and AdLib sound effects play from the original Dune II `.ADL` files (AdPlug's Westwood ADL player on the fmopl OPL2 emulator). See [docs/porting-plan.md](docs/porting-plan.md).
 
 ## Hardware
 
@@ -34,11 +34,13 @@ Put the game files in `gamesrc/` at the repository root (git-ignored). The build
 ```text
 refs/opendune/                upstream OpenDUNE (git submodule, unmodified)
 src/esp/components/opendune/  engine as an ESP-IDF component
-    overlay/                  upstream files with ESP changes (timer.c)
-    port/                     ESP drivers: video_esp.c, dsp_esp.c, midi_esp.c, hooks
+    overlay/                  upstream files with ESP changes (timer.c, audio/driver.c)
+    port/                     ESP drivers: video_esp.c, dsp_esp.c, mpu_adl.c + adl_music.cpp, hooks
+    third_party/              AdPlug ADL player (adl.cpp) and fmopl OPL2 emulator
 src/esp/main/                 app_main, storage (flash data partition / SD), board pins
 make/esp-ili9341/             ESP-IDF project: CMake, sdkconfig defaults, partitions
 script/                       build and flash scripts
+tools/adl_render/             PC test tool: render an ADL music track to WAV
 docs/                         porting plan
 copyright/                    third-party license texts and notes
 ```

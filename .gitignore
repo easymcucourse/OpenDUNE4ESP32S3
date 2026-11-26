@@ -7,10 +7,25 @@ make/esp-ili9341/sdkconfig.old
 # Release artifacts (rebuilt by script/build-ili9341.*)
 release/
 
-# Never commit Dune II game data
+# Dune II game data (EA/Westwood copyright): never commit
+gamesrc/
+DUNE2/
+gamedata.bin
+*.zip
 *.PAK
 *.pak
-DUNE2/
+*.ADL
+*.adl
+*.VOC
+*.voc
+# audio rendered from game data (e.g. by tools/adl_render)
+*.wav
+*.WAV
+
+# Host test builds (tools/adl_render)
+*.o
+*.exe
+tools/adl_render/adl_render
 
 # Editors / OS
 .vscode/
@@ -18,7 +33,3 @@ DUNE2/
 *.swp
 Thumbs.db
 .DS_Store
-
-# Local game data (copyrighted, never commit)
-gamesrc/
-*.zip

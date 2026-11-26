@@ -94,8 +94,9 @@ OpenDUNE4ESP32S3/
 │   ├── components/opendune/  # 引擎组件（编译出 libopendune.a）
 │   │   ├── CMakeLists.txt    # 上游源文件清单、生成 rev.c、编译宏
 │   │   ├── linker.lf         # 把引擎的 .bss 整体放进 PSRAM
-│   │   ├── overlay/timer.c   # 上游 timer.c 的副本，加了 ESP_PLATFORM 分支
-│   │   └── port/             # video_esp.c、dsp_esp.c、midi_esp.c、
+│   │   ├── overlay/          # 上游文件的修改副本：timer.c（ESP_PLATFORM 分支）、driver.c（加载 .ADL）
+│   │   ├── third_party/      # AdPlug adl.cpp（ADL 播放器）、fmopl（OPL2 模拟）
+│   │   └── port/             # video_esp.c、dsp_esp.c、mpu_adl.c、adl_music.cpp、
 │   │                         # opendune_port.h（引擎与板级的接口）、port_hooks.c（弱符号默认实现）
 │   └── main/                 # esp_main.c、storage.c、board_ili9341.h
 │                             # M1 以后加入：lcd_ili9341.c、i2s.c、usb_input.c（移植自 tiny386hen）
@@ -161,6 +162,8 @@ OpenDUNE4ESP32S3/
 
 OPL 合成和 PCM 音效在同一个 I2S 混音回调里叠加输出。
 
+> 实际实现（M4）：没有走 MIDI → OPL 音色表的路线，而是直接播放游戏自带的 AdLib `.ADL` 音乐（AdPlug 的 Westwood ADL 播放器 + fmopl），音色与 DOS 原版一致。`midi_esp.c` 已删除，由 `port/mpu_adl.c` 实现 `MPU_*` 接口；emu8950 因 CPU 开销太大没有采用，详见第 7 节 M4。
+
 ### 6.5 输入
 
 - `usb_input.c` 来自 tiny386hen：
@@ -222,7 +225,7 @@ OPL 合成和 PCM 音效在同一个 I2S 混音回调里叠加输出。
 | **M1** 启动 ✅ | 实现 LCD 驱动和显示任务（游戏数据在 M0 已改放 Flash） | 屏幕显示 Westwood 片头或主菜单，串口无崩溃。实测：串口无崩溃；显示任务每 5 秒 20–60 次更新，LCD 忙碌 10–29%；整帧约 24ms（最高约 42fps）；2026-11-26 上板确认片头和主菜单显示正常 |
 | **M2** 可玩 | 接入 USB 鼠标和键盘输入，实现存档读写 | 能进入第 1 关、造建筑、出兵、存档后读档。实现：移植 tiny386hen 的 USB HID（boot 协议，鼠标报告格式自动识别），事件经队列在 `Video_Tick` 中交给引擎；鼠标 2 个计数 = 1 像素；按键转成 PC set-1 扫描码，扩展键加 0xE0 前缀。实测：读 Flash 上的游戏数据时会暂停在 Flash 中运行的代码（包括 USB 中断），与 USB 枚举撞上会导致 `CHECK_SHORT_DEV_DESC` 失败，所以引擎启动前先等 USB 枚举完成（最多 3 秒）。鼠标（056e:00e3）2026-11-26 上板确认移动和点击正常；键盘、存档和读档待验证 |
 | **M3** 音效 ✅ | 实现 I2S 和 DSP，播放 VOC | 爆炸、开火音效和 Mentat 语音正常。实现：I2S 22050Hz 16bit 立体声（引脚同 tiny386hen：BCLK=41 WS=42 DOUT=40，无 MCLK、无 codec）；`dsp_esp.c` 解析 VOC 并线性插值重采样，由 core 0 上的音频任务拉取；串口运行稳定；2026-11-26 上板确认片头旁白和音效正常 |
-| **M4** 音乐 | MIDI→OPL2（emu8950）合成，在 I2S 中混音 | 主菜单和关卡音乐可听，节奏正确 |
+| **M4** 音乐 ✅ | 播放原版 AdLib（ADL）音乐：用 AdPlug 的 Westwood ADL 播放器（来自 ScummVM）加 fmopl OPL2 模拟，在 I2S 中混音 | 主菜单和关卡音乐可听，节奏正确。实现：`port/mpu_adl.c` 替换上游 `mt32mpu.c`（`MPU_*` 接口），`driver.c` 用 overlay 改成加载 `.ADL`；音乐和 ADL 音效共用同一个播放器，在 core 1 的音频任务中按每秒 72 次驱动。实测：emu8950 占约 60% 的 CPU，换成 fmopl 后降到 9–17%（PC 上快约 2.7 倍）；`tools/adl_render` 可以在 PC 上把曲目渲染成 WAV 来测试。2026-11-26 上板确认音乐正常 |
 | **M5** 优化与打磨 | 局部刷新调优、帧率统计（F8）、内存和栈收紧、ini 配置、启动菜单和错误提示（缺数据文件时在屏幕上显示） | 典型场景 30fps 以上，连续运行 1 小时无异常 |
 
 ## 8. 风险与对策
@@ -240,7 +243,8 @@ OPL 合成和 PCM 音效在同一个 I2S 混音回调里叠加输出。
 
 - OpenDUNE：GPLv2，所以本项目整体按 **GPLv2** 发布。
 - 从 tiny386hen 借用的驱动代码：采用 BSD 风格许可（Copyright Chunhui He），与 GPLv2 兼容；需要在借用的文件中保留原版权声明，并在 `copyright/` 目录中附上许可证全文。
-- emu8950：MIT，与 GPLv2 兼容。
+- AdPlug `adl.cpp`（Westwood ADL 播放器，源自 ScummVM）：GPLv2+ / LGPL-2.1+，与 GPLv2 兼容；原样收录在 `third_party/adplug/`。
+- fmopl（MAME 的 OPL2 模拟器，取自 tiny386/QEMU）：LGPL-2.1+，与 GPLv2 兼容；原样收录在 `third_party/fmopl/`。
 - 游戏数据（Westwood/EA 版权）：**不分发**。
 
 ## 10. 待确认事项

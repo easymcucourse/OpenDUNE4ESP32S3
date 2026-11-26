@@ -35,14 +35,15 @@ if [ "${NO_MERGE:-0}" != "1" ]; then
     echo "Merged image: $FLASH_IMAGE (flash at 0x0)"
 fi
 
-# Game data partition image (wear-levelled FAT) from gamesrc/.
+# Game data partition image (read-only FAT, no wear levelling: read through
+# a memory mapping by the firmware) from gamesrc/.
 # Copyrighted content: local use only, never publish gamedata.bin.
 # Size must match the "gamedata" row of make/esp-ili9341/partitions.csv.
 if [ "${NO_GAMEDATA:-0}" != "1" ]; then
     if [ -d "$ROOT/gamesrc" ]; then
-        python "$IDF_PATH/components/fatfs/wl_fatfsgen.py" "$ROOT/gamesrc" \
+        python "$IDF_PATH/components/fatfs/fatfsgen.py" "$ROOT/gamesrc" \
             --output_file "$RELEASE_DIR/gamedata.bin" \
-            --partition_size $((0xCF0000)) --sector_size 4096 --long_name_support
+            --partition_size $((0xA00000)) --sector_size 4096 --long_name_support
         echo "Game data image: $RELEASE_DIR/gamedata.bin (flash at 0x310000)"
     else
         echo "gamesrc/ not found: skipping gamedata.bin"

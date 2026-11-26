@@ -7,6 +7,10 @@ idf_component_register(
     SRCS
         "${OPENDUNE4ESP_MAIN_SRC}/esp_main.c"
         "${OPENDUNE4ESP_MAIN_SRC}/storage.c"
+        "${OPENDUNE4ESP_MAIN_SRC}/display.c"
+        "${OPENDUNE4ESP_MAIN_SRC}/lcd_ili9341.c"
+        "${OPENDUNE4ESP_MAIN_SRC}/audio_i2s.c"
+        "${OPENDUNE4ESP_MAIN_SRC}/usb_input.c"
     INCLUDE_DIRS
         "${OPENDUNE4ESP_MAIN_SRC}"
     REQUIRES
@@ -15,6 +19,13 @@ idf_component_register(
         sdmmc
         esp_driver_sdmmc
         wear_levelling
+        esp_partition
+        esp_lcd
+        esp_driver_spi
+        esp_driver_gpio
+        esp_driver_i2s
+        usb
+        esp_timer
         esp_psram
         esp_system
 )

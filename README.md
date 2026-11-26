@@ -2,7 +2,7 @@
 
 Native port of [OpenDUNE](https://github.com/OpenDUNE/OpenDUNE) (the open-source Dune II engine) to the ESP32-S3.
 
-> Status: **M0 skeleton**. On the board, the engine starts, loads the game data from flash and keeps running. The LCD, input and audio drivers are still stubs, so nothing shows on screen yet. See [docs/porting-plan.md](docs/porting-plan.md).
+> Status: **M1 display**. On the board, the engine loads the game data from flash and its frames are drawn on the ILI9341 LCD (320x200, letterboxed in 320x240). Digitized sound (voices and VOC effects) plays over I2S. A USB mouse and keyboard work through the USB host port. Music is still a stub. See [docs/porting-plan.md](docs/porting-plan.md).
 
 ## Hardware
 
@@ -20,11 +20,11 @@ Pins are defined in [src/esp/main/board_ili9341.h](src/esp/main/board_ili9341.h)
 
 OpenDUNE is only the engine. You need the data files from **Dune II version 1.07 for DOS** (`DUNE.PAK`, `ENGLISH.PAK`, `ATRE.PAK`, …). This repository does not include or distribute them.
 
-Put the game files in `gamesrc/` at the repository root (git-ignored). The build packs them into `release/esp/gamedata.bin`, a FAT image for the 13MB `gamedata` flash partition at `0x310000`. On the board that partition is mounted at `/data`:
+Put the game files in `gamesrc/` at the repository root (git-ignored). The build packs them into `release/esp/gamedata.bin`, a read-only FAT image for the 10MB `gamedata` flash partition at `0x310000`. The firmware mounts it at `/data` and reads it through a memory mapping of the partition. A plain flash read would stall the caches, and with them the USB host interrupt, which dropped the mouse while the game was loading. Savegames go to a separate 1MB `savedata` partition mounted at `/save`, which is formatted on first boot:
 
 ```text
-/data/                        <- game files (*.PAK, *.VOC, *.WSA, ...)
-/data/.config/opendune/       <- opendune.ini (optional), OPTIONS.CFG and savegames
+/data/                        <- game files (*.PAK, *.VOC, *.WSA, ...), read-only
+/save/.config/opendune/       <- opendune.ini (optional), dune.cfg, OPTIONS.CFG, savegames
 ```
 
 `gamedata.bin` contains copyrighted game data. Keep it for local use and never publish it. The merged firmware image does not contain it.
@@ -92,7 +92,11 @@ release/esp/gamedata.bin               <- game data partition, flash at 0x310000
 .\script\flash-ili9341.ps1 -Port COM3
 ```
 
-This writes the firmware and `gamedata.bin`. Writing `gamedata.bin` replaces the whole `/data` partition, savegames included. To update only the firmware and keep your saves, add `-NoGameData`.
+This writes the firmware and `gamedata.bin`. Savegames are in their own partition and survive both. Add `-NoGameData` to skip rewriting the 10MB game data image when only the firmware changed.
+
+## Troubleshooting
+
+- **Mouse not detected, or stops working.** The firmware power-cycles the USB root port when the mouse disappears, which recovers a hub that ESP-IDF marked as failed. A device behind a hub can still get stuck after many chip resets without a power loss; tiny386hen behaves the same on this board. Unplug all power from the board and the mouse, then reconnect.
 
 ## License
 

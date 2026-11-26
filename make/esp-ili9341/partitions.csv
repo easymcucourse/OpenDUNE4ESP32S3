@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # ESP-IDF Partition Table (16MB flash)
 #
-# gamedata: FAT (wear levelled) mounted at /data. Holds the Dune II 1.07
-# data files and the savegames. Its image (release/esp/gamedata.bin) is
-# built from gamesrc/ and flashed separately; it is never part of the
-# merged firmware image, so released firmware contains no game data.
+# gamedata: read-only FAT image (no wear levelling) mounted at /data through
+#   a memory mapping. Holds the Dune II data files. Built from gamesrc/ into
+#   release/esp/gamedata.bin and flashed separately; never part of the
+#   merged firmware image, so released firmware contains no game data.
+# savedata: wear-levelled FAT mounted read/write at /save (savegames,
+#   dune.cfg, OPTIONS.CFG); formatted by the firmware on first boot.
 # The SD card is left alone (on this board it holds tiny386hen's raw DOS disk).
 #
 # Name,     Type, SubType,   Offset,   Size,  Flags
 nvs,        data, nvs,       0x9000,   24K,
 phy_init,   data, phy,       0xf000,   4K,
 factory,    app,  factory,   0x10000,  3M,
-gamedata,   data, fat,       0x310000, 0xCF0000,
+gamedata,   data, fat,       0x310000, 0xA00000,
+savedata,   data, fat,       0xD10000, 0x100000,

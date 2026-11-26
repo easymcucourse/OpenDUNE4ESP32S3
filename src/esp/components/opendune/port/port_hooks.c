@@ -8,15 +8,18 @@
  */
 
 #include "types.h"
-#include "gfx.h"
 
 #include "opendune_port.h"
 
-__attribute__((weak)) void OpenDUNE_Port_PresentFrame(const uint8 *fb, const uint16 *pal565, const struct dirty_area *area)
+__attribute__((weak)) void OpenDUNE_Port_PresentFrame(const uint8 *fb, const uint16 *pal565,
+                                                      int left, int top, int right, int bottom)
 {
 	VARIABLE_NOT_USED(fb);
 	VARIABLE_NOT_USED(pal565);
-	VARIABLE_NOT_USED(area);
+	VARIABLE_NOT_USED(left);
+	VARIABLE_NOT_USED(top);
+	VARIABLE_NOT_USED(right);
+	VARIABLE_NOT_USED(bottom);
 }
 
 __attribute__((weak)) void OpenDUNE_Port_PollInput(void)

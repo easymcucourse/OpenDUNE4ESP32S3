@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <sys/stat.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -22,6 +23,9 @@
 
 #include "opendune_port.h"
 #include "storage.h"
+#include "display.h"
+#include "audio_i2s.h"
+#include "usb_input.h"
 
 static const char *TAG = "opendune";
 
@@ -62,18 +66,43 @@ void app_main(void)
 	ESP_LOGI(TAG, "OpenDUNE4ESP32S3");
 	log_heap("at boot");
 
+	if (!display_init()) {
+		ESP_LOGE(TAG, "LCD init failed");
+		return;
+	}
+
+	/* Without audio the engine still runs, with voices disabled */
+	if (!audio_init()) {
+		ESP_LOGW(TAG, "audio init failed, continuing without sound");
+	}
+
+	/* Storage before USB: formatting /save on first boot and creating the
+	 * save directory write flash, which stalls the USB interrupt handler. */
 	if (!storage_mount_data()) {
 		ESP_LOGE(TAG, "no game data: build release/esp/gamedata.bin from gamesrc/ and flash it");
+		return;
+	}
+	if (!storage_mount_save()) {
+		ESP_LOGE(TAG, "savegame partition not available");
 		return;
 	}
 
 	/* Upstream looks for opendune.ini and the save directory under $HOME:
 	 *   $HOME/.config/opendune/opendune.ini, saves in $HOME/.config/opendune
 	 * Game data itself is read from DUNE_DATA_DIR (/data). */
-	setenv("HOME", STORAGE_DATA_MOUNT_POINT, 1);
+	setenv("HOME", STORAGE_SAVE_MOUNT_POINT, 1);
+	mkdir(STORAGE_SAVE_MOUNT_POINT "/.config", 0777);
+	mkdir(STORAGE_SAVE_MOUNT_POINT "/.config/opendune", 0777);
+
+	/* Without USB the game still runs (no mouse/keyboard) */
+	if (!usb_input_init()) {
+		ESP_LOGW(TAG, "USB input init failed, continuing without input");
+	} else if (!usb_input_wait_ready(3000)) {
+		ESP_LOGW(TAG, "no USB HID device ready yet; hot-plugging is still possible");
+	}
 
 	/* The stack must be in internal RAM: the engine writes savegames to the
-	 * flash FAT partition, and flash erase/write freezes the caches, which
+	 * /save flash FAT partition, and flash erase/write freezes the caches, which
 	 * ESP-IDF only allows from a task whose stack is not in PSRAM. */
 	if (xTaskCreatePinnedToCoreWithCaps(opendune_task, "opendune", OPENDUNE_TASK_STACK, NULL,
 	                                    OPENDUNE_TASK_PRIO, NULL, OPENDUNE_TASK_CORE,

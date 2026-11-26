@@ -3,7 +3,6 @@ make/esp-ili9341/build*/
 make/esp-ili9341/managed_components/
 make/esp-ili9341/sdkconfig
 make/esp-ili9341/sdkconfig.old
-make/esp-ili9341/dependencies.lock
 
 # Release artifacts (rebuilt by script/build-ili9341.*)
 release/

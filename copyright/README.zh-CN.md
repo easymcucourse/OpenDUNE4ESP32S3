@@ -19,7 +19,11 @@
 | OpenDUNE `timer.c`（修改版） | `src/esp/components/opendune/overlay/timer.c` | GPL-2.0 | `OPENDUNE-COPYING.txt` | 已使用，改动见文件头 |
 | ESP-IDF v5.5.1 | 构建环境（Espressif） | Apache-2.0 | `ESP-IDF-LICENSE.txt` | 已使用 |
 | FreeRTOS Kernel | ESP-IDF `components/freertos` | MIT | `FREERTOS-LICENSE.txt` | 已使用 |
-| tiny386hen 驱动（LCD / I2S / USB / SD） | [easymcucourse/tiny386hen](https://github.com/easymcucourse/tiny386hen) | BSD-3-Clause | `TINY386HEN-LICENSE.txt`（借用时加入） | 计划 M1 使用 |
+| esp_lcd_ili9341 | ESP 组件注册表 `espressif/esp_lcd_ili9341` | Apache-2.0 | 见组件包内 `LICENSE` | 已使用（M1） |
+| tiny386hen ILI9341 驱动 | `src/esp/main/lcd_ili9341.c`，改编自 [easymcucourse/tiny386hen](https://github.com/easymcucourse/tiny386hen) | BSD-3-Clause（Copyright (c) 2024-2025, Chunhui He） | `TINY386HEN-LICENSE.txt` | 已使用（M1），修改部分为 GPL-2.0 |
+| tiny386hen I2S 输出 | `src/esp/main/audio_i2s.c`，改编自 tiny386hen `i2s.c` | BSD-3-Clause（Copyright (c) 2024-2025, Chunhui He） | `TINY386HEN-LICENSE.txt` | 已使用（M3），修改部分为 GPL-2.0 |
+| tiny386hen USB HID 输入 | `src/esp/main/usb_input.c`，改编自 tiny386hen `usb_input.c` | BSD-3-Clause（Copyright (c) 2024-2025, Chunhui He） | `TINY386HEN-LICENSE.txt` | 已使用（M2），修改部分为 GPL-2.0 |
+| usb_host_hid | ESP 组件注册表 `espressif/usb_host_hid` | Apache-2.0 | 见组件包内 `LICENSE` | 已使用（M2） |
 | emu8950（OPL2 合成） | [digital-sound-antiques/emu8950](https://github.com/digital-sound-antiques/emu8950) | MIT | `EMU8950-LICENSE.txt`（引入时加入） | 计划 M4 使用 |
 
 ESP-IDF 中其他被链接进固件的组件（newlib、esp_lcd 等）各自的许可证，以 ESP-IDF 源码树中的声明为准。

@@ -8,8 +8,8 @@ param(
 )
 
 # Flash the merged firmware image, plus release/esp/gamedata.bin unless
-# -NoGameData is given. Flashing gamedata.bin replaces the whole /data
-# partition, including savegames; use -NoGameData to keep them.
+# -NoGameData is given. Savegames live in their own partition (/save)
+# and are kept either way.
 #   .\script\flash-ili9341.ps1 -Port COM3
 
 $ErrorActionPreference = "Stop"

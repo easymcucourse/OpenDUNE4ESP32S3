@@ -53,13 +53,14 @@ finally {
     Pop-Location
 }
 
-# Game data partition image (wear-levelled FAT). Copyrighted content:
+# Game data partition image (read-only FAT, no wear levelling: read through
+# a memory mapping by the firmware). Copyrighted content:
 # local use only, never publish gamedata.bin.
 if (!$NoGameData) {
     if (Test-Path $GameSrcDir) {
         $python = Get-IdfPython
-        $fatfsgen = Join-Path $env:IDF_PATH "components\fatfs\wl_fatfsgen.py"
-        Invoke-Checked "wl_fatfsgen" {
+        $fatfsgen = Join-Path $env:IDF_PATH "components\fatfs\fatfsgen.py"
+        Invoke-Checked "fatfsgen" {
             & $python $fatfsgen $GameSrcDir --output_file $GameData `
                 --partition_size $GameDataSize --sector_size 4096 --long_name_support
         }

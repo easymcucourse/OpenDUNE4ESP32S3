@@ -12,7 +12,7 @@ $GameData   = Join-Path $ReleaseDir "gamedata.bin"
 
 # Must match the "gamedata" row of make/esp-ili9341/partitions.csv
 $GameDataOffset = 0x310000
-$GameDataSize   = 0xCF0000
+$GameDataSize   = 0xA00000
 
 function Invoke-Checked {
     param([string]$Description, [scriptblock]$Command)

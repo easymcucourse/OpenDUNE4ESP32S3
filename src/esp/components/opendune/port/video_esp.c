@@ -80,11 +80,19 @@ void Video_Tick(void)
 	OpenDUNE_Port_PollInput();
 
 	if (s_screen_needrepaint || GFX_Screen_IsDirty(SCREEN_0)) {
-		/* M1: convert the dirty area to RGB565 and push it to the LCD.
-		 * The dirty rectangle is GFX_Screen_GetDirtyArea(SCREEN_0); with
-		 * GFX_STORE_DIRTY_AREA_BLOCKS also g_dirty_blocks[] per line. */
-		OpenDUNE_Port_PresentFrame(s_framebuffer + s_screenOffset * 4, s_palette565,
-		                           s_screen_needrepaint ? NULL : GFX_Screen_GetDirtyArea(SCREEN_0));
+		const uint8 *fb = s_framebuffer + s_screenOffset * 4;
+
+		if (s_screen_needrepaint) {
+			OpenDUNE_Port_PresentFrame(fb, s_palette565, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+		} else {
+			const struct dirty_area *area = GFX_Screen_GetDirtyArea(SCREEN_0);
+			int right = area->right > SCREEN_WIDTH ? SCREEN_WIDTH : area->right;
+			int bottom = area->bottom > SCREEN_HEIGHT ? SCREEN_HEIGHT : area->bottom;
+
+			if (area->left < right && area->top < bottom) {
+				OpenDUNE_Port_PresentFrame(fb, s_palette565, area->left, area->top, right, bottom);
+			}
+		}
 		GFX_Screen_SetClean(SCREEN_0);
 		s_screen_needrepaint = false;
 	}

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 OpenDUNE4ESP32S3 contributors
 # Build the ESP32-S3 (ILI9341 board) firmware.
 # Run inside an ESP-IDF 5.5 shell:  . /path/to/esp-idf/export.sh
-# Options (env): BUILD_DIR=build_ili9341 CLEAN=1 NO_MERGE=1
+# Options (env): BUILD_DIR=build_ili9341 CLEAN=1 NO_MERGE=1 NO_GAMEDATA=1
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -33,4 +33,18 @@ cp "$BUILD_PATH/opendune4esp32s3_ili9341.bin" "$RELEASE_DIR/"
 if [ "${NO_MERGE:-0}" != "1" ]; then
     idf.py -B "$BUILD_PATH" merge-bin -o "$FLASH_IMAGE"
     echo "Merged image: $FLASH_IMAGE (flash at 0x0)"
+fi
+
+# Game data partition image (wear-levelled FAT) from gamesrc/.
+# Copyrighted content: local use only, never publish gamedata.bin.
+# Size must match the "gamedata" row of make/esp-ili9341/partitions.csv.
+if [ "${NO_GAMEDATA:-0}" != "1" ]; then
+    if [ -d "$ROOT/gamesrc" ]; then
+        python "$IDF_PATH/components/fatfs/wl_fatfsgen.py" "$ROOT/gamesrc" \
+            --output_file "$RELEASE_DIR/gamedata.bin" \
+            --partition_size $((0xCF0000)) --sector_size 4096 --long_name_support
+        echo "Game data image: $RELEASE_DIR/gamedata.bin (flash at 0x310000)"
+    else
+        echo "gamesrc/ not found: skipping gamedata.bin"
+    fi
 fi

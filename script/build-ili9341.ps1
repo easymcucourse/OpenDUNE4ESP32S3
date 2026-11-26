@@ -4,32 +4,23 @@
 param(
     [string]$BuildDir = "build_ili9341",
     [switch]$Clean,
-    [switch]$NoMerge
+    [switch]$NoMerge,
+    [switch]$NoGameData
 )
 
-# Build the ESP32-S3 (ILI9341 board) firmware.
+# Build the ESP32-S3 (ILI9341 board) firmware, and (if gamesrc/ exists)
+# the game data partition image release/esp/gamedata.bin.
 # Run inside an ESP-IDF 5.5 shell, e.g.:
-#   . 'C:\Espressif\frameworks\esp-idf-v5.5.1\export.ps1'
+#   . C:\Espressif\Initialize-Idf.ps1
 #   .\script\build-ili9341.ps1
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "common.ps1")
 
-$Root       = [string](Resolve-Path (Join-Path $PSScriptRoot ".."))
-$ProjectDir = Join-Path $Root "make\esp-ili9341"
-$ReleaseDir = Join-Path $Root "release\esp"
-$BuildPath  = Join-Path $ProjectDir $BuildDir
-$FlashImage = Join-Path $ReleaseDir "flash_image_ILI9341.bin"
-
-function Invoke-Checked {
-    param([string]$Description, [scriptblock]$Command)
-    & $Command
-    if ($LASTEXITCODE -ne 0) {
-        throw "$Description failed with exit code $LASTEXITCODE"
-    }
-}
+$BuildPath = Join-Path $ProjectDir $BuildDir
 
 if (!(Get-Command idf.py -ErrorAction SilentlyContinue)) {
-    throw "idf.py was not found. Run . 'C:\Espressif\frameworks\esp-idf-v5.5.1\export.ps1' first."
+    throw "idf.py was not found. Run . C:\Espressif\Initialize-Idf.ps1 first."
 }
 
 if (!(Test-Path (Join-Path $Root "refs\opendune\src\opendune.c"))) {
@@ -55,9 +46,25 @@ try {
 
     if (!$NoMerge) {
         Invoke-Checked "idf.py merge-bin" { idf.py -B $BuildPath merge-bin -o $FlashImage }
-        Write-Host "Merged image: $FlashImage (flash at 0x0)"
+        Write-Host "Merged image: $FlashImage (flash at 0x0, no game data)"
     }
 }
 finally {
     Pop-Location
+}
+
+# Game data partition image (wear-levelled FAT). Copyrighted content:
+# local use only, never publish gamedata.bin.
+if (!$NoGameData) {
+    if (Test-Path $GameSrcDir) {
+        $python = Get-IdfPython
+        $fatfsgen = Join-Path $env:IDF_PATH "components\fatfs\wl_fatfsgen.py"
+        Invoke-Checked "wl_fatfsgen" {
+            & $python $fatfsgen $GameSrcDir --output_file $GameData `
+                --partition_size $GameDataSize --sector_size 4096 --long_name_support
+        }
+        Write-Host ("Game data image: {0} (flash at 0x{1:X})" -f $GameData, $GameDataOffset)
+    } else {
+        Write-Host "gamesrc/ not found: skipping gamedata.bin (put the Dune II 1.07 files there)"
+    }
 }

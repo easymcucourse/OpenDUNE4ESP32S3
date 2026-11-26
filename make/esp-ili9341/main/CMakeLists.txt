@@ -14,6 +14,7 @@ idf_component_register(
         fatfs
         sdmmc
         esp_driver_sdmmc
+        wear_levelling
         esp_psram
         esp_system
 )

@@ -5,8 +5,8 @@
  * @file esp_main.c
  * OpenDUNE4ESP32S3 entry point.
  *
- * Mounts the SD card, points OpenDUNE at it and runs the engine's main()
- * in its own task (large stack in PSRAM, pinned to core 1).
+ * Mounts the game data partition, points OpenDUNE at it and runs the engine's main()
+ * in its own task (64KB stack in internal RAM, pinned to core 1).
  */
 
 #include <stdio.h>
@@ -62,18 +62,22 @@ void app_main(void)
 	ESP_LOGI(TAG, "OpenDUNE4ESP32S3");
 	log_heap("at boot");
 
-	if (!storage_init()) {
-		ESP_LOGE(TAG, "SD card not mounted; put the Dune II 1.07 data in " STORAGE_MOUNT_POINT "/DUNE2");
+	if (!storage_mount_data()) {
+		ESP_LOGE(TAG, "no game data: build release/esp/gamedata.bin from gamesrc/ and flash it");
 		return;
 	}
 
 	/* Upstream looks for opendune.ini and the save directory under $HOME:
-	 *   $HOME/.config/opendune/opendune.ini, saves in $HOME/.config/opendune */
-	setenv("HOME", STORAGE_MOUNT_POINT, 1);
+	 *   $HOME/.config/opendune/opendune.ini, saves in $HOME/.config/opendune
+	 * Game data itself is read from DUNE_DATA_DIR (/data). */
+	setenv("HOME", STORAGE_DATA_MOUNT_POINT, 1);
 
+	/* The stack must be in internal RAM: the engine writes savegames to the
+	 * flash FAT partition, and flash erase/write freezes the caches, which
+	 * ESP-IDF only allows from a task whose stack is not in PSRAM. */
 	if (xTaskCreatePinnedToCoreWithCaps(opendune_task, "opendune", OPENDUNE_TASK_STACK, NULL,
 	                                    OPENDUNE_TASK_PRIO, NULL, OPENDUNE_TASK_CORE,
-	                                    MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
+	                                    MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) != pdPASS) {
 		ESP_LOGE(TAG, "failed to create engine task");
 	}
 }

@@ -143,8 +143,8 @@ idf_component_register(
 )
 
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
-    # Game data (Dune II 1.07 PAK files) on the SD card
-    DUNE_DATA_DIR="/sdcard/DUNE2"
+    # Game data (Dune II 1.07 files) on the flash FAT partition "gamedata"
+    DUNE_DATA_DIR="/data"
     # Keep upstream from redeclaring snprintf/vsnprintf with glibc-only attributes
     snprintf=snprintf
     # Per-line dirty blocks (upstream enables this for Atari only) for partial LCD updates

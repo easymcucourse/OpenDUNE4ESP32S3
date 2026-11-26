@@ -19,3 +19,7 @@ DUNE2/
 *.swp
 Thumbs.db
 .DS_Store
+
+# Local game data (copyrighted, never commit)
+gamesrc/
+*.zip

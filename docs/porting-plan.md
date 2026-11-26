@@ -195,6 +195,16 @@ OPL 合成和 PCM 音效在同一个 I2S 混音回调里叠加输出。
 - 内部 SRAM 只留给：LCD DMA 缓冲、I2S DMA、FreeRTOS、USB 和 SDMMC 驱动、热点小表（如 RGB565 调色板）。
 - 启动后打印 `heap_caps_get_free_size(MALLOC_CAP_SPIRAM / INTERNAL)`，进入关卡后再记录一次，确认峰值。
 
+### 6.9 M0 上板实测（2026-11-26）
+
+- **游戏数据改放在 Flash。** 参考板的 SD 卡存的是 tiny386hen 的 DOS 裸盘镜像，不是 FAT32 卷；而游戏数据只有 8.7MB，所以放进 16MB Flash 中的 `gamedata` 分区（0x310000 起，13MB，带磨损均衡的 FAT），挂载在 `/data`。
+  - 构建时由 `gamesrc/` 生成 `release/esp/gamedata.bin`，单独烧录，不进合并镜像，所以固件里没有游戏数据。
+  - 存档写在 `/data/.config/opendune/`。
+- **引擎任务的栈必须放在内部 RAM。** 引擎会写 Flash 上的 FAT（例如创建存档目录）。擦写 Flash 时要冻结 cache，ESP-IDF 不允许栈在 PSRAM 的任务这样做，会触发 `s_task_stack_is_sane_when_cache_frozen` 断言。现在是 64KB 内部 RAM，开机时内部 RAM 空闲约 370KB。
+- **启动结果：** 加载 156 个数据文件，字符串、图形、调色板都初始化完成，运行 20 秒以上无崩溃。
+  - 日志里有 `DUNE V1.0 message file detected`：这份数据的消息文件是 v1.0 格式，OpenDUNE 能识别。
+  - `OPTIONS.CFG` 不存在是首次运行的正常现象。
+
 ## 7. 里程碑
 
 | 编号 | 内容 | 验收标准 |

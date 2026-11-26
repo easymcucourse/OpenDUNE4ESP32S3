@@ -2,7 +2,7 @@
 
 Native port of [OpenDUNE](https://github.com/OpenDUNE/OpenDUNE) (the open-source Dune II engine) to the ESP32-S3.
 
-> Status: **M0 skeleton**. The firmware builds and links, and the engine starts in its own task, but the LCD, input and audio drivers are still stubs. See [docs/porting-plan.md](docs/porting-plan.md).
+> Status: **M0 skeleton**. On the board, the engine starts, loads the game data from flash and keeps running. The LCD, input and audio drivers are still stubs, so nothing shows on screen yet. See [docs/porting-plan.md](docs/porting-plan.md).
 
 ## Hardware
 
@@ -10,7 +10,7 @@ Same board as [tiny386hen](https://github.com/easymcucourse/tiny386hen) (`make/e
 
 - ESP32-S3, 16MB flash, 8MB octal PSRAM
 - ILI9341 320x240 SPI LCD
-- microSD card on SDMMC 4-bit (FAT32)
+- microSD card on SDMMC 4-bit (not used by default: tiny386hen keeps a raw DOS disk on it)
 - I2S DAC/amplifier
 - USB host for an HID mouse and keyboard
 
@@ -20,12 +20,14 @@ Pins are defined in [src/esp/main/board_ili9341.h](src/esp/main/board_ili9341.h)
 
 OpenDUNE is only the engine. You need the data files from **Dune II version 1.07 for DOS** (`DUNE.PAK`, `ENGLISH.PAK`, `ATRE.PAK`, …). This repository does not include or distribute them.
 
-SD card layout:
+Put the game files in `gamesrc/` at the repository root (git-ignored). The build packs them into `release/esp/gamedata.bin`, a FAT image for the 13MB `gamedata` flash partition at `0x310000`. On the board that partition is mounted at `/data`:
 
 ```text
-/DUNE2/                       <- Dune II 1.07 *.PAK files
-/.config/opendune/            <- opendune.ini (optional) and savegames
+/data/                        <- game files (*.PAK, *.VOC, *.WSA, ...)
+/data/.config/opendune/       <- opendune.ini (optional), OPTIONS.CFG and savegames
 ```
+
+`gamedata.bin` contains copyrighted game data. Keep it for local use and never publish it. The merged firmware image does not contain it.
 
 ## Repository layout
 
@@ -34,9 +36,9 @@ refs/opendune/                upstream OpenDUNE (git submodule, unmodified)
 src/esp/components/opendune/  engine as an ESP-IDF component
     overlay/                  upstream files with ESP changes (timer.c)
     port/                     ESP drivers: video_esp.c, dsp_esp.c, midi_esp.c, hooks
-src/esp/main/                 app_main, SD card, board pins
+src/esp/main/                 app_main, storage (flash data partition / SD), board pins
 make/esp-ili9341/             ESP-IDF project: CMake, sdkconfig defaults, partitions
-script/                       build scripts
+script/                       build and flash scripts
 docs/                         porting plan
 copyright/                    third-party license texts and notes
 ```
@@ -63,7 +65,7 @@ If ESP-IDF was installed with the Espressif Windows installer, initialize it wit
 .\script\build-ili9341.ps1
 ```
 
-Options: `-Clean` (full rebuild), `-NoMerge` (skip the merged image).
+Options: `-Clean` (full rebuild), `-NoMerge` (skip the merged image), `-NoGameData` (skip `gamedata.bin`).
 
 ### Linux / WSL / MSYS2
 
@@ -72,7 +74,7 @@ Options: `-Clean` (full rebuild), `-NoMerge` (skip the merged image).
 ./script/build-ili9341.sh
 ```
 
-Options (environment variables): `CLEAN=1`, `NO_MERGE=1`.
+Options (environment variables): `CLEAN=1`, `NO_MERGE=1`, `NO_GAMEDATA=1`.
 
 ### Output
 
@@ -80,14 +82,17 @@ Options (environment variables): `CLEAN=1`, `NO_MERGE=1`.
 release/esp/bootloader.bin
 release/esp/partition-table.bin
 release/esp/opendune4esp32s3_ili9341.bin
-release/esp/flash_image_ILI9341.bin    <- merged image, flash at 0x0
+release/esp/flash_image_ILI9341.bin    <- merged image, flash at 0x0 (no game data)
+release/esp/gamedata.bin               <- game data partition, flash at 0x310000 (local only)
 ```
 
 ## Flash
 
 ```powershell
-python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 .\release\esp\flash_image_ILI9341.bin
+.\script\flash-ili9341.ps1 -Port COM3
 ```
+
+This writes the firmware and `gamedata.bin`. Writing `gamedata.bin` replaces the whole `/data` partition, savegames included. To update only the firmware and keep your saves, add `-NoGameData`.
 
 ## License
 
